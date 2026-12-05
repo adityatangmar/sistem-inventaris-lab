@@ -1,66 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Sistem Informasi Inventaris Barang Laboratorium Komputer
 
-## About Laravel
+Aplikasi berbasis web untuk membantu pengelolaan inventaris barang pada laboratorium komputer.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Deskripsi Proyek
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Sistem ini dikembangkan untuk membantu proses pencatatan dan pengelolaan barang inventaris laboratorium komputer secara terstruktur.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Aplikasi dibangun menggunakan framework Laravel dan database MySQL-compatible pada lingkungan XAMPP.
 
-## Learning Laravel
+## 2. Fitur Aplikasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Data Barang** – Mengelola data inventaris barang.
+2. **Lokasi Barang** – Mengelola lokasi penyimpanan barang.
+3. **Kondisi Barang** – Mengelola kondisi barang.
+4. **Mutasi Barang** – Mencatat perpindahan lokasi barang.
+5. **Peminjaman Barang** – Mencatat peminjaman dan pengembalian.
+6. **Laporan Inventaris** – Menampilkan rekapitulasi data inventaris.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Aplikasi memiliki dua jenis pengguna:
+- Admin
+- Laboran
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 3. Teknologi yang Digunakan
 
-## Laravel Sponsors
+- PHP 8.2
+- Laravel 12
+- XAMPP
+- MariaDB/MySQL-compatible database
+- HTML
+- CSS
+- Bootstrap 5.3
+- JavaScript
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 4. Persyaratan Instalasi
 
-### Premium Partners
+Pastikan komputer sudah memiliki:
+- XAMPP
+- PHP 8.2 atau versi yang kompatibel
+- Composer
+- Git
+- Web browser
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## 5. Instalasi Proyek
 
-## Contributing
+### A. Clone Repository
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/adityatangmar/sistem-inventaris-lab.git
+```
 
-## Code of Conduct
+Masuk ke folder proyek:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cd sistem-inventaris-lab
+```
 
-## Security Vulnerabilities
+### B. Instalasi Dependency
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+```
 
-## License
+### C. Membuat File Environment
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Salin file contoh:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Kemudian buat application key:
+
+```bash
+php artisan key:generate
+```
+
+### D. Konfigurasi Database
+
+Buka file `.env`, kemudian sesuaikan konfigurasi:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=inventaris_lab
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan username dan password berdasarkan konfigurasi database XAMPP.
+
+### E. Membuat Database
+
+1. Jalankan Apache dan MySQL melalui XAMPP.
+2. Buka phpMyAdmin.
+3. Buat database dengan nama `inventaris_lab`.
+
+### F. Menyiapkan Database
+
+**Pilihan 1 – Menggunakan file SQL**
+
+Import file:
+
+`database/exports/inventaris_lab.sql`
+
+melalui phpMyAdmin. File tersebut berisi struktur tabel dan data yang diekspor dari database proyek.
+
+**Pilihan 2 – Menggunakan Migration dan Seeder**
+
+Apabila tidak menggunakan file SQL, jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Gunakan salah satu cara untuk menyiapkan database awal, bukan mengimpor SQL lalu menjalankan ulang migration yang sama secara tidak perlu.
+
+### G. Menjalankan Aplikasi
+
+```bash
+php artisan optimize:clear
+php artisan serve
+```
+
+Buka browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+## 6. Akun Pengujian
+
+Akun berikut dibuat melalui Seeder untuk pengembangan lokal:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@inventaris.test | Admin123! |
+| Laboran | laboran@inventaris.test | Laboran123! |
+
+Ganti password contoh sebelum penggunaan di lingkungan publik.
+
+## 7. Struktur Database
+
+Database `inventaris_lab` terdiri dari tabel utama:
+
+- users
+- lokasis
+- kondisi_barangs
+- barangs
+- mutasis
+- peminjamans
+
+Laporan inventaris dihasilkan melalui pengolahan data dari tabel-tabel tersebut dan tidak menggunakan tabel laporan terpisah.
+
+## 8. Hak Akses Pengguna
+
+| Fitur | Admin | Laboran |
+|---|---|---|
+| Data Barang | Kelola | Kelola |
+| Lokasi Barang | Kelola | Lihat |
+| Kondisi Barang | Kelola | Lihat |
+| Mutasi Barang | Kelola | Kelola |
+| Peminjaman Barang | Kelola | Kelola |
+| Laporan Inventaris | Akses | Akses |
+
+## 9. Repository
+
+GitHub:
+
+https://github.com/adityatangmar/sistem-inventaris-lab
+
+## 10. Catatan
+
+Proyek ini dikembangkan sebagai proyek akhir mata kuliah Pemrograman Web 2 pada Program Studi Teknik Informatika.
