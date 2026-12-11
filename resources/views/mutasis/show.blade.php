@@ -4,58 +4,43 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('mutasis.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Mutasi Barang</a>
 
-    <div class="card-body p-4">
+<div class="panel">
 
-        <h4 class="fw-bold mb-4">Detail Mutasi Barang</h4>
-
-        <table class="table table-bordered">
-
-            <tr>
-                <th width="30%">Kode Barang</th>
-                <td>{{ $mutasi->barang->kode_barang }}</td>
-            </tr>
-
-            <tr>
-                <th>Nama Barang</th>
-                <td>{{ $mutasi->barang->nama_barang }}</td>
-            </tr>
-
-            <tr>
-                <th>Lokasi Asal</th>
-                <td>{{ $mutasi->lokasiAsal->nama_lokasi }}</td>
-            </tr>
-
-            <tr>
-                <th>Lokasi Tujuan</th>
-                <td>{{ $mutasi->lokasiTujuan->nama_lokasi }}</td>
-            </tr>
-
-            <tr>
-                <th>Tanggal Mutasi</th>
-                <td>
-                    {{ \Carbon\Carbon::parse($mutasi->tanggal_mutasi)->format('d/m/Y') }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Dicatat Oleh</th>
-                <td>{{ $mutasi->user->name }}</td>
-            </tr>
-
-            <tr>
-                <th>Keterangan</th>
-                <td>{{ $mutasi->keterangan ?: '-' }}</td>
-            </tr>
-
-        </table>
-
-        <a href="{{ route('mutasis.index') }}" class="btn btn-secondary">
-            Kembali
-        </a>
-
+    <div class="detail-hero">
+        <div>
+            <span class="code-tag">{{ $mutasi->barang->kode_barang }}</span>
+            <h1 class="detail-hero__title">{{ $mutasi->barang->nama_barang }}</h1>
+        </div>
+        <span class="badge-status is-info">
+            {{ \Carbon\Carbon::parse($mutasi->tanggal_mutasi)->format('d/m/Y') }}
+        </span>
     </div>
+
+    <div class="route-card">
+        <div class="route-card__node">
+            <small>Lokasi asal</small>
+            <strong>{{ $mutasi->lokasiAsal->nama_lokasi }}</strong>
+        </div>
+        <span class="route-card__arrow"><x-ui.icon name="arrow-right" :size="18" /></span>
+        <div class="route-card__node">
+            <small>Lokasi tujuan</small>
+            <strong>{{ $mutasi->lokasiTujuan->nama_lokasi }}</strong>
+        </div>
+    </div>
+
+    <dl class="dl">
+        <div class="dl__item">
+            <dt>Dicatat Oleh</dt>
+            <dd>{{ $mutasi->user->name }}</dd>
+        </div>
+
+        <div class="dl__item">
+            <dt>Keterangan</dt>
+            <dd class="{{ $mutasi->keterangan ? '' : 'is-empty' }}">{{ $mutasi->keterangan ?: '-' }}</dd>
+        </div>
+    </dl>
 
 </div>
 

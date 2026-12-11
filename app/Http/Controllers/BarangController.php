@@ -14,12 +14,9 @@ class BarangController extends Controller
 {
     public function index(): View
     {
-        $barangs = Barang::with([
-            'lokasi',
-            'kondisiBarang'
-        ])
-        ->orderBy('nama_barang')
-        ->paginate(10);
+        $barangs = Barang::with(['lokasi', 'kondisiBarang'])
+            ->orderBy('nama_barang')
+            ->paginate(10);
 
         return view('barangs.index', compact('barangs'));
     }
@@ -29,42 +26,18 @@ class BarangController extends Controller
         $lokasis = Lokasi::orderBy('nama_lokasi')->get();
         $kondisiBarangs = KondisiBarang::orderBy('nama_kondisi')->get();
 
-        return view('barangs.create', compact(
-            'lokasis',
-            'kondisiBarangs'
-        ));
+        return view('barangs.create', compact('lokasis', 'kondisiBarangs'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'kode_barang' => [
-                'required',
-                'string',
-                'max:30',
-                'unique:barangs,kode_barang',
-            ],
-            'nama_barang' => [
-                'required',
-                'string',
-                'max:150',
-            ],
-            'spesifikasi' => [
-                'nullable',
-                'string',
-            ],
-            'lokasi_id' => [
-                'required',
-                'exists:lokasis,id',
-            ],
-            'kondisi_barang_id' => [
-                'required',
-                'exists:kondisi_barangs,id',
-            ],
-            'tanggal_perolehan' => [
-                'nullable',
-                'date',
-            ],
+            'kode_barang' => ['required', 'string', 'max:30', 'unique:barangs,kode_barang'],
+            'nama_barang' => ['required', 'string', 'max:150'],
+            'spesifikasi' => ['nullable', 'string'],
+            'lokasi_id' => ['required', 'exists:lokasis,id'],
+            'kondisi_barang_id' => ['required', 'exists:kondisi_barangs,id'],
+            'tanggal_perolehan' => ['nullable', 'date'],
         ]);
 
         Barang::create($validated);
@@ -76,60 +49,31 @@ class BarangController extends Controller
 
     public function show(Barang $barang): View
     {
-        $barang->load([
-            'lokasi',
-            'kondisiBarang'
-        ]);
+        $barang->load(['lokasi', 'kondisiBarang']);
 
         return view('barangs.show', compact('barang'));
     }
 
     public function edit(Barang $barang): View
     {
-        $lokasis = Lokasi::orderBy('nama_lokasi')->get();
+        $barang->load('lokasi');
         $kondisiBarangs = KondisiBarang::orderBy('nama_kondisi')->get();
 
-        return view('barangs.edit', compact(
-            'barang',
-            'lokasis',
-            'kondisiBarangs'
-        ));
+        return view('barangs.edit', compact('barang', 'kondisiBarangs'));
     }
 
-    public function update(
-        Request $request,
-        Barang $barang
-    ): RedirectResponse {
-
+    public function update(Request $request, Barang $barang): RedirectResponse
+    {
+        // Lokasi tidak dapat diubah dari form edit. Perpindahan harus melalui Mutasi.
         $validated = $request->validate([
             'kode_barang' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::unique('barangs', 'kode_barang')
-                    ->ignore($barang->id),
+                'required', 'string', 'max:30',
+                Rule::unique('barangs', 'kode_barang')->ignore($barang->id),
             ],
-            'nama_barang' => [
-                'required',
-                'string',
-                'max:150',
-            ],
-            'spesifikasi' => [
-                'nullable',
-                'string',
-            ],
-            'lokasi_id' => [
-                'required',
-                'exists:lokasis,id',
-            ],
-            'kondisi_barang_id' => [
-                'required',
-                'exists:kondisi_barangs,id',
-            ],
-            'tanggal_perolehan' => [
-                'nullable',
-                'date',
-            ],
+            'nama_barang' => ['required', 'string', 'max:150'],
+            'spesifikasi' => ['nullable', 'string'],
+            'kondisi_barang_id' => ['required', 'exists:kondisi_barangs,id'],
+            'tanggal_perolehan' => ['nullable', 'date'],
         ]);
 
         $barang->update($validated);
@@ -141,16 +85,10 @@ class BarangController extends Controller
 
     public function destroy(Barang $barang): RedirectResponse
     {
-        if (
-            $barang->mutasis()->exists() ||
-            $barang->peminjamans()->exists()
-        ) {
+        if ($barang->mutasis()->exists() || $barang->peminjamans()->exists()) {
             return redirect()
                 ->route('barangs.index')
-                ->with(
-                    'error',
-                    'Barang tidak dapat dihapus karena memiliki riwayat mutasi atau peminjaman.'
-                );
+                ->with('error', 'Barang tidak dapat dihapus karena memiliki riwayat mutasi atau peminjaman.');
         }
 
         $barang->delete();

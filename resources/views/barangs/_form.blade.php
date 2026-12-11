@@ -1,174 +1,131 @@
 @php
     $isEdit = isset($barang);
+
+    $selectedLokasi = old('lokasi_id', $barang->lokasi_id ?? '');
+    $selectedKondisi = old('kondisi_barang_id', $barang->kondisi_barang_id ?? '');
 @endphp
 
 <form
     action="{{ $isEdit ? route('barangs.update', $barang) : route('barangs.store') }}"
     method="POST"
+    class="panel"
 >
-
     @csrf
 
     @if ($isEdit)
         @method('PUT')
     @endif
 
+    <div class="panel__body">
+        <div class="form-grid">
 
-    <div class="mb-3">
-
-        <label class="form-label">Kode Barang</label>
-
-        <input
-            type="text"
-            name="kode_barang"
-            class="form-control"
-            value="{{ old('kode_barang', $barang->kode_barang ?? '') }}"
-            required
-        >
-
-        @error('kode_barang')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
-    </div>
-
-
-    <div class="mb-3">
-
-        <label class="form-label">Nama Barang</label>
-
-        <input
-            type="text"
-            name="nama_barang"
-            class="form-control"
-            value="{{ old('nama_barang', $barang->nama_barang ?? '') }}"
-            required
-        >
-
-        @error('nama_barang')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
-    </div>
-
-
-    <div class="mb-3">
-
-        <label class="form-label">Spesifikasi</label>
-
-        <textarea
-            name="spesifikasi"
-            class="form-control"
-            rows="3"
-        >{{ old('spesifikasi', $barang->spesifikasi ?? '') }}</textarea>
-
-        @error('spesifikasi')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
-    </div>
-
-
-    <div class="mb-3">
-
-        <label class="form-label">Lokasi Barang</label>
-
-        @php
-            $selectedLokasi = old('lokasi_id', $barang->lokasi_id ?? '');
-        @endphp
-
-        <select name="lokasi_id" class="form-select" required>
-
-            <option value="">Pilih Lokasi</option>
-
-            @foreach ($lokasis as $lokasi)
-
-                <option
-                    value="{{ $lokasi->id }}"
-                    @selected((string) $selectedLokasi === (string) $lokasi->id)
+            <x-ui.field name="kode_barang" label="Kode Barang" :required="true" hint="Maksimal 30 karakter dan harus unik.">
+                <input
+                    type="text"
+                    id="kode_barang"
+                    name="kode_barang"
+                    class="form-control mono @error('kode_barang') is-invalid @enderror"
+                    value="{{ old('kode_barang', $barang->kode_barang ?? '') }}"
+                    maxlength="30"
+                    placeholder="mis. PC-LAB1-001"
+                    required
                 >
-                    {{ $lokasi->nama_lokasi }}
-                </option>
+            </x-ui.field>
 
-            @endforeach
-
-        </select>
-
-        @error('lokasi_id')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
-    </div>
-
-
-    <div class="mb-3">
-
-        <label class="form-label">Kondisi Barang</label>
-
-        @php
-            $selectedKondisi = old(
-                'kondisi_barang_id',
-                $barang->kondisi_barang_id ?? ''
-            );
-        @endphp
-
-        <select
-            name="kondisi_barang_id"
-            class="form-select"
-            required
-        >
-
-            <option value="">Pilih Kondisi</option>
-
-            @foreach ($kondisiBarangs as $kondisi)
-
-                <option
-                    value="{{ $kondisi->id }}"
-                    @selected((string) $selectedKondisi === (string) $kondisi->id)
+            <x-ui.field name="nama_barang" label="Nama Barang" :required="true">
+                <input
+                    type="text"
+                    id="nama_barang"
+                    name="nama_barang"
+                    class="form-control @error('nama_barang') is-invalid @enderror"
+                    value="{{ old('nama_barang', $barang->nama_barang ?? '') }}"
+                    maxlength="150"
+                    placeholder="mis. Komputer Desktop Dell OptiPlex"
+                    required
                 >
-                    {{ $kondisi->nama_kondisi }}
-                </option>
+            </x-ui.field>
 
-            @endforeach
+            <x-ui.field name="spesifikasi" label="Spesifikasi" :span="true" hint="Opsional. Prosesor, RAM, penyimpanan, atau detail lain.">
+                <textarea
+                    id="spesifikasi"
+                    name="spesifikasi"
+                    class="form-control @error('spesifikasi') is-invalid @enderror"
+                    rows="3"
+                >{{ old('spesifikasi', $barang->spesifikasi ?? '') }}</textarea>
+            </x-ui.field>
 
-        </select>
+            @if ($isEdit)
+                <x-ui.field name="lokasi_id" label="Lokasi Saat Ini" hint="Perpindahan lokasi dicatat melalui menu Mutasi Barang.">
+                    <input
+                        type="text"
+                        id="lokasi_id"
+                        class="form-control"
+                        value="{{ $barang->lokasi->nama_lokasi }}"
+                        readonly
+                    >
+                </x-ui.field>
+            @else
+                <x-ui.field name="lokasi_id" label="Lokasi Barang" :required="true">
+                    <select
+                        id="lokasi_id"
+                        name="lokasi_id"
+                        class="form-select @error('lokasi_id') is-invalid @enderror"
+                        required
+                    >
+                        <option value="">Pilih lokasi</option>
+                        @foreach ($lokasis as $lokasi)
+                            <option
+                                value="{{ $lokasi->id }}"
+                                @selected((string) $selectedLokasi === (string) $lokasi->id)
+                            >
+                                {{ $lokasi->nama_lokasi }}
+                            </option>
+                        @endforeach
+                    </select>
+                </x-ui.field>
+            @endif
 
-        @error('kondisi_barang_id')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
+            <x-ui.field name="kondisi_barang_id" label="Kondisi Barang" :required="true">
+                <select
+                    id="kondisi_barang_id"
+                    name="kondisi_barang_id"
+                    class="form-select @error('kondisi_barang_id') is-invalid @enderror"
+                    required
+                >
+                    <option value="">Pilih kondisi</option>
+                    @foreach ($kondisiBarangs as $kondisi)
+                        <option
+                            value="{{ $kondisi->id }}"
+                            @selected((string) $selectedKondisi === (string) $kondisi->id)
+                        >
+                            {{ $kondisi->nama_kondisi }}
+                        </option>
+                    @endforeach
+                </select>
+            </x-ui.field>
 
+            <x-ui.field name="tanggal_perolehan" label="Tanggal Perolehan" hint="Opsional.">
+                <input
+                    type="date"
+                    id="tanggal_perolehan"
+                    name="tanggal_perolehan"
+                    class="form-control @error('tanggal_perolehan') is-invalid @enderror"
+                    value="{{ old(
+                        'tanggal_perolehan',
+                        isset($barang) && $barang->tanggal_perolehan
+                            ? \Carbon\Carbon::parse($barang->tanggal_perolehan)->format('Y-m-d')
+                            : ''
+                    ) }}"
+                >
+            </x-ui.field>
+
+        </div>
     </div>
 
-
-    <div class="mb-3">
-
-        <label class="form-label">Tanggal Perolehan</label>
-
-        <input
-            type="date"
-            name="tanggal_perolehan"
-            class="form-control"
-            value="{{ old(
-                'tanggal_perolehan',
-                isset($barang) && $barang->tanggal_perolehan
-                    ? \Carbon\Carbon::parse($barang->tanggal_perolehan)->format('Y-m-d')
-                    : ''
-            ) }}"
-        >
-
-        @error('tanggal_perolehan')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <x-ui.icon name="check" /> {{ $isEdit ? 'Perbarui barang' : 'Simpan barang' }}
+        </button>
+        <a href="{{ route('barangs.index') }}" class="btn btn-secondary">Batal</a>
     </div>
-
-
-    <button class="btn btn-primary">
-        {{ $isEdit ? 'Perbarui Barang' : 'Simpan Barang' }}
-    </button>
-
-    <a href="{{ route('barangs.index') }}" class="btn btn-secondary">
-        Kembali
-    </a>
-
 </form>

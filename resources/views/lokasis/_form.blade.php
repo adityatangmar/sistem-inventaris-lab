@@ -5,72 +5,57 @@
 <form
     action="{{ $isEdit ? route('lokasis.update', $lokasi) : route('lokasis.store') }}"
     method="POST"
+    class="panel"
 >
-
     @csrf
 
     @if ($isEdit)
         @method('PUT')
     @endif
 
-    <div class="mb-3">
+    <div class="panel__body">
+        <div class="form-grid">
 
-        <label class="form-label">Kode Lokasi</label>
+            <x-ui.field name="kode_lokasi" label="Kode Lokasi" :required="true" hint="Singkat dan unik, mis. LAB-01.">
+                <input
+                    type="text"
+                    id="kode_lokasi"
+                    name="kode_lokasi"
+                    class="form-control mono @error('kode_lokasi') is-invalid @enderror"
+                    value="{{ old('kode_lokasi', $lokasi->kode_lokasi ?? '') }}"
+                    maxlength="30"
+                    required
+                >
+            </x-ui.field>
 
-        <input
-            type="text"
-            name="kode_lokasi"
-            class="form-control"
-            value="{{ old('kode_lokasi', $lokasi->kode_lokasi ?? '') }}"
-            required
-        >
+            <x-ui.field name="nama_lokasi" label="Nama Lokasi" :required="true">
+                <input
+                    type="text"
+                    id="nama_lokasi"
+                    name="nama_lokasi"
+                    class="form-control @error('nama_lokasi') is-invalid @enderror"
+                    value="{{ old('nama_lokasi', $lokasi->nama_lokasi ?? '') }}"
+                    maxlength="100"
+                    required
+                >
+            </x-ui.field>
 
-        @error('kode_lokasi')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
+            <x-ui.field name="keterangan" label="Keterangan" :span="true" hint="Opsional.">
+                <textarea
+                    id="keterangan"
+                    name="keterangan"
+                    class="form-control @error('keterangan') is-invalid @enderror"
+                    rows="3"
+                >{{ old('keterangan', $lokasi->keterangan ?? '') }}</textarea>
+            </x-ui.field>
 
+        </div>
     </div>
 
-    <div class="mb-3">
-
-        <label class="form-label">Nama Lokasi</label>
-
-        <input
-            type="text"
-            name="nama_lokasi"
-            class="form-control"
-            value="{{ old('nama_lokasi', $lokasi->nama_lokasi ?? '') }}"
-            required
-        >
-
-        @error('nama_lokasi')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <x-ui.icon name="check" /> {{ $isEdit ? 'Perbarui lokasi' : 'Simpan lokasi' }}
+        </button>
+        <a href="{{ route('lokasis.index') }}" class="btn btn-secondary">Batal</a>
     </div>
-
-    <div class="mb-3">
-
-        <label class="form-label">Keterangan</label>
-
-        <textarea
-            name="keterangan"
-            class="form-control"
-            rows="3"
-        >{{ old('keterangan', $lokasi->keterangan ?? '') }}</textarea>
-
-        @error('keterangan')
-            <div class="text-danger small">{{ $message }}</div>
-        @enderror
-
-    </div>
-
-    <button class="btn btn-primary">
-        {{ $isEdit ? 'Perbarui Lokasi' : 'Simpan Lokasi' }}
-    </button>
-
-    <a href="{{ route('lokasis.index') }}" class="btn btn-secondary">
-        Kembali
-    </a>
-
 </form>

@@ -4,135 +4,86 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+@php
+    $aktif = $peminjaman->tanggal_kembali === null;
+    $rencana = \Carbon\Carbon::parse($peminjaman->tanggal_rencana_kembali)->startOfDay();
+    $telat = $aktif && $rencana->lt(today());
+    $hariTelat = (int) $rencana->diffInDays(today(), true);
+@endphp
 
-    <div class="card-body p-4">
+<a href="{{ route('peminjamans.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Peminjaman Barang</a>
 
-        <h4 class="fw-bold mb-4">
-            Detail Peminjaman Barang
-        </h4>
+<div class="panel">
 
-        <table class="table table-bordered">
+    <div class="detail-hero">
+        <div>
+            <span class="code-tag">{{ $peminjaman->barang->kode_barang }}</span>
+            <h1 class="detail-hero__title">{{ $peminjaman->barang->nama_barang }}</h1>
+        </div>
 
-            <tr>
-                <th width="35%">Kode Barang</th>
-                <td>
-                    {{ $peminjaman->barang->kode_barang }}
-                </td>
-            </tr>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            @if (! $aktif)
+                <span class="badge-status is-ok">Dikembalikan</span>
+            @elseif ($telat)
+                <span class="badge-status is-bad">Terlambat {{ $hariTelat }} hari</span>
+            @else
+                <span class="badge-status is-warn">Dipinjam</span>
+            @endif
 
-            <tr>
-                <th>Nama Barang</th>
-                <td>
-                    {{ $peminjaman->barang->nama_barang }}
-                </td>
-            </tr>
+            @if ($aktif)
+                <form
+                    action="{{ route('peminjamans.kembalikan', $peminjaman) }}"
+                    method="POST"
+                    data-confirm="Pastikan barang sudah diterima kembali dari {{ $peminjaman->nama_peminjam }}."
+                    data-confirm-title="Kembalikan “{{ $peminjaman->barang->nama_barang }}”?"
+                    data-confirm-label="Kembalikan barang"
+                    data-confirm-tone="ok"
+                >
+                    @csrf
 
-            <tr>
-                <th>Nama Peminjam</th>
-                <td>
-                    {{ $peminjaman->nama_peminjam }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Tanggal Peminjaman</th>
-                <td>
-                    {{ \Carbon\Carbon::parse(
-                        $peminjaman->tanggal_pinjam
-                    )->format('d/m/Y') }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Rencana Pengembalian</th>
-                <td>
-                    {{ \Carbon\Carbon::parse(
-                        $peminjaman->tanggal_rencana_kembali
-                    )->format('d/m/Y') }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Tanggal Pengembalian</th>
-                <td>
-                    {{ $peminjaman->tanggal_kembali
-                        ? \Carbon\Carbon::parse(
-                            $peminjaman->tanggal_kembali
-                        )->format('d/m/Y')
-                        : 'Belum dikembalikan' }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Status</th>
-                <td>
-
-                    @if ($peminjaman->tanggal_kembali === null)
-
-                        <span class="badge bg-warning text-dark">
-                            Dipinjam
-                        </span>
-
-                    @else
-
-                        <span class="badge bg-success">
-                            Dikembalikan
-                        </span>
-
-                    @endif
-
-                </td>
-            </tr>
-
-            <tr>
-                <th>Dicatat Oleh</th>
-                <td>
-                    {{ $peminjaman->user->name }}
-                </td>
-            </tr>
-
-            <tr>
-                <th>Keterangan</th>
-                <td>
-                    {{ $peminjaman->keterangan ?: '-' }}
-                </td>
-            </tr>
-
-        </table>
-
-
-        <a
-            href="{{ route('peminjamans.index') }}"
-            class="btn btn-secondary"
-        >
-            Kembali
-        </a>
-
-
-        @if ($peminjaman->tanggal_kembali === null)
-
-            <form
-                action="{{ route(
-                    'peminjamans.kembalikan',
-                    $peminjaman
-                ) }}"
-                method="POST"
-                class="d-inline"
-                onsubmit="return confirm('Konfirmasi pengembalian barang?')"
-            >
-
-                @csrf
-
-                <button class="btn btn-success">
-                    Kembalikan Barang
-                </button>
-
-            </form>
-
-        @endif
-
+                    <button type="submit" class="btn btn-success">
+                        <x-ui.icon name="undo" /> Kembalikan barang
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
+
+    <dl class="dl">
+        <div class="dl__item">
+            <dt>Nama Peminjam</dt>
+            <dd>{{ $peminjaman->nama_peminjam }}</dd>
+        </div>
+
+        <div class="dl__item">
+            <dt>Dicatat Oleh</dt>
+            <dd>{{ $peminjaman->user->name }}</dd>
+        </div>
+
+        <div class="dl__item">
+            <dt>Tanggal Peminjaman</dt>
+            <dd>{{ \Carbon\Carbon::parse($peminjaman->tanggal_pinjam)->format('d/m/Y') }}</dd>
+        </div>
+
+        <div class="dl__item">
+            <dt>Rencana Pengembalian</dt>
+            <dd>{{ $rencana->format('d/m/Y') }}</dd>
+        </div>
+
+        <div class="dl__item span-2">
+            <dt>Tanggal Pengembalian</dt>
+            <dd class="{{ $aktif ? 'is-empty' : '' }}">
+                {{ $peminjaman->tanggal_kembali
+                    ? \Carbon\Carbon::parse($peminjaman->tanggal_kembali)->format('d/m/Y')
+                    : 'Belum dikembalikan' }}
+            </dd>
+        </div>
+
+        <div class="dl__item span-2">
+            <dt>Keterangan</dt>
+            <dd class="{{ $peminjaman->keterangan ? '' : 'is-empty' }}">{{ $peminjaman->keterangan ?: '-' }}</dd>
+        </div>
+    </dl>
 
 </div>
 

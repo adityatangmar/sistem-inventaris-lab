@@ -1,19 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Kondisi Barang')
+@section('title', 'Tambah Kondisi')
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('kondisi-barangs.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Kondisi Barang</a>
 
-    <div class="card-body p-4">
+<x-ui.page-head title="Tambah Kondisi" desc="Buat klasifikasi kondisi barang baru." />
 
-        <h4 class="fw-bold mb-4">Tambah Kondisi Barang</h4>
-
-        @include('kondisi-barangs._form')
-
-    </div>
-
+<div class="form-shell">
+    @include('kondisi-barangs._form')
 </div>
 
 @endsection

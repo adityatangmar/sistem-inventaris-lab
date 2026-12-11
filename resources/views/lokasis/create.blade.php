@@ -4,16 +4,12 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('lokasis.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Lokasi Barang</a>
 
-    <div class="card-body p-4">
+<x-ui.page-head title="Tambah Lokasi" desc="Buat lokasi penyimpanan atau penempatan barang baru." />
 
-        <h4 class="fw-bold mb-4">Tambah Lokasi</h4>
-
-        @include('lokasis._form')
-
-    </div>
-
+<div class="form-shell">
+    @include('lokasis._form')
 </div>
 
 @endsection

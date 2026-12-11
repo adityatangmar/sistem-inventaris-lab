@@ -4,202 +4,124 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('peminjamans.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Peminjaman Barang</a>
 
-    <div class="card-body p-4">
+<x-ui.page-head title="Tambah Peminjaman" desc="Catat barang yang dipinjam beserta rencana pengembaliannya." />
 
-        <h4 class="fw-bold mb-2">
-            Tambah Peminjaman Barang
-        </h4>
+<div class="form-shell">
 
-        <p class="text-secondary mb-4">
-            Isi formulir untuk mencatat transaksi peminjaman.
-        </p>
+    @if ($errors->any())
+        <div class="alert alert-danger mb-3" role="alert">
+            <x-ui.icon name="alert" class="alert__icon" />
+            <div class="alert__body">Peminjaman belum dapat disimpan. Periksa isian yang ditandai di bawah.</div>
+        </div>
+    @endif
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                @foreach ($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
+    @if ($barangs->isEmpty())
+
+        <div class="panel">
+            <x-ui.empty icon="box" title="Tidak ada barang yang tersedia" text="Semua barang sedang dipinjam atau belum ada barang yang terdaftar.">
+                <a href="{{ route('peminjamans.index') }}" class="btn btn-secondary btn-sm">Kembali ke daftar</a>
+            </x-ui.empty>
+        </div>
+
+    @else
+
+        <form action="{{ route('peminjamans.store') }}" method="POST" class="panel">
+            @csrf
+
+            <div class="panel__body">
+                <div class="form-grid">
+
+                    <x-ui.field name="barang_id" label="Pilih Barang" :required="true" :span="true" hint="Hanya barang yang tidak sedang dipinjam yang ditampilkan.">
+                        <select
+                            name="barang_id"
+                            id="barang_id"
+                            class="form-select @error('barang_id') is-invalid @enderror"
+                            required
+                        >
+                            <option value="">Pilih barang</option>
+                            @foreach ($barangs as $barang)
+                                <option
+                                    value="{{ $barang->id }}"
+                                    @selected(old('barang_id') == $barang->id)
+                                >
+                                    {{ $barang->kode_barang }} — {{ $barang->nama_barang }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </x-ui.field>
+
+                    <x-ui.field name="nama_peminjam" label="Nama Peminjam" :required="true" :span="true">
+                        <input
+                            type="text"
+                            id="nama_peminjam"
+                            name="nama_peminjam"
+                            class="form-control @error('nama_peminjam') is-invalid @enderror"
+                            value="{{ old('nama_peminjam') }}"
+                            placeholder="Masukkan nama peminjam"
+                            maxlength="100"
+                            required
+                        >
+                    </x-ui.field>
+
+                    <x-ui.field name="tanggal_pinjam" label="Tanggal Peminjaman" :required="true">
+                        <input
+                            type="date"
+                            id="tanggal_pinjam"
+                            name="tanggal_pinjam"
+                            class="form-control @error('tanggal_pinjam') is-invalid @enderror"
+                            value="{{ old('tanggal_pinjam', now()->format('Y-m-d')) }}"
+                            required
+                        >
+                    </x-ui.field>
+
+                    <x-ui.field name="tanggal_rencana_kembali" label="Rencana Pengembalian" :required="true" hint="Tidak boleh sebelum tanggal peminjaman.">
+                        <input
+                            type="date"
+                            id="tanggal_rencana_kembali"
+                            name="tanggal_rencana_kembali"
+                            class="form-control @error('tanggal_rencana_kembali') is-invalid @enderror"
+                            value="{{ old('tanggal_rencana_kembali') }}"
+                            required
+                        >
+                    </x-ui.field>
+
+                    <x-ui.field name="keterangan" label="Keterangan" :span="true" hint="Opsional. Keperluan atau catatan tambahan.">
+                        <textarea
+                            id="keterangan"
+                            name="keterangan"
+                            class="form-control @error('keterangan') is-invalid @enderror"
+                            rows="3"
+                        >{{ old('keterangan') }}</textarea>
+                    </x-ui.field>
+
+                </div>
             </div>
-        @endif
 
-        @if ($barangs->isEmpty())
-
-            <div class="alert alert-warning">
-                Tidak ada barang yang tersedia untuk dipinjam.
-            </div>
-
-            <a
-                href="{{ route('peminjamans.index') }}"
-                class="btn btn-secondary"
-            >
-                Kembali
-            </a>
-
-        @else
-
-            <form
-                action="{{ route('peminjamans.store') }}"
-                method="POST"
-            >
-
-                @csrf
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Pilih Barang
-                    </label>
-
-                    <select
-                        name="barang_id"
-                        class="form-select"
-                        required
-                    >
-
-                        <option value="">
-                            Pilih Barang
-                        </option>
-
-                        @foreach ($barangs as $barang)
-
-                            <option
-                                value="{{ $barang->id }}"
-                                @selected(old('barang_id') == $barang->id)
-                            >
-
-                                {{ $barang->kode_barang }}
-                                -
-                                {{ $barang->nama_barang }}
-
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
-                    @error('barang_id')
-                        <div class="text-danger small">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                </div>
-
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Nama Peminjam
-                    </label>
-
-                    <input
-                        type="text"
-                        name="nama_peminjam"
-                        class="form-control"
-                        value="{{ old('nama_peminjam') }}"
-                        placeholder="Masukkan nama peminjam"
-                        maxlength="100"
-                        required
-                    >
-
-                    @error('nama_peminjam')
-                        <div class="text-danger small">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                </div>
-
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Tanggal Peminjaman
-                    </label>
-
-                    <input
-                        type="date"
-                        name="tanggal_pinjam"
-                        class="form-control"
-                        value="{{ old(
-                            'tanggal_pinjam',
-                            now()->format('Y-m-d')
-                        ) }}"
-                        required
-                    >
-
-                    @error('tanggal_pinjam')
-                        <div class="text-danger small">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                </div>
-
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Rencana Tanggal Pengembalian
-                    </label>
-
-                    <input
-                        type="date"
-                        name="tanggal_rencana_kembali"
-                        class="form-control"
-                        value="{{ old('tanggal_rencana_kembali') }}"
-                        required
-                    >
-
-                    @error('tanggal_rencana_kembali')
-                        <div class="text-danger small">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                </div>
-
-
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Keterangan
-                    </label>
-
-                    <textarea
-                        name="keterangan"
-                        class="form-control"
-                        rows="3"
-                        placeholder="Keterangan tambahan (opsional)"
-                    >{{ old('keterangan') }}</textarea>
-
-                    @error('keterangan')
-                        <div class="text-danger small">
-                            {{ $message }}
-                        </div>
-                    @enderror
-
-                </div>
-
-
+            <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                    Simpan Peminjaman
+                    <x-ui.icon name="check" /> Simpan peminjaman
                 </button>
+                <a href="{{ route('peminjamans.index') }}" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
 
-                <a
-                    href="{{ route('peminjamans.index') }}"
-                    class="btn btn-secondary"
-                >
-                    Kembali
-                </a>
+        <script>
+            (function () {
+                var mulai = document.getElementById('tanggal_pinjam');
+                var kembali = document.getElementById('tanggal_rencana_kembali');
 
-            </form>
+                function sinkron() {
+                    kembali.min = mulai.value || '';
+                }
 
-        @endif
+                mulai.addEventListener('change', sinkron);
+                sinkron();
+            })();
+        </script>
 
-    </div>
+    @endif
 
 </div>
 

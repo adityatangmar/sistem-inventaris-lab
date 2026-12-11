@@ -1,78 +1,101 @@
 @extends('layouts.app')
 
-@section('title', 'Login Inventaris')
+@section('title', 'Masuk')
 
 @section('content')
 
-<div class="row justify-content-center">
+<div class="auth">
 
-    <div class="col-md-5 col-lg-4">
+    <aside class="auth__aside" aria-hidden="true">
+        <div class="auth__brand">
+            <span class="brand-mark"><x-ui.icon name="cpu" :size="18" style="color:#fff" /></span>
+            Inventaris Lab
+        </div>
 
-        <div class="card shadow-sm">
+        <div>
+            <p class="auth__statement">Setiap perangkat, tercatat dan terlacak.</p>
+            <p class="auth__lede">
+                Kelola aset laboratorium komputer: data barang, lokasi, mutasi,
+                peminjaman, dan laporan dalam satu tempat.
+            </p>
+        </div>
 
-            <div class="card-body p-4">
+        <div class="auth__chips">
+            <span>Data barang</span>
+            <span>Mutasi lokasi</span>
+            <span>Peminjaman</span>
+            <span>Laporan cetak</span>
+        </div>
+    </aside>
 
-                <h3 class="text-center fw-bold mb-2">
-                    Login Inventaris
-                </h3>
+    <div class="auth__panel">
+        <div class="auth__card">
 
-                <p class="text-center text-secondary mb-4">
-                    Sistem Informasi Inventaris Laboratorium Komputer
-                </p>
+            <div class="auth__mobile-brand">
+                <span class="brand-mark"><x-ui.icon name="cpu" :size="18" style="color:#fff" /></span>
+                Inventaris Lab
+            </div>
 
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+            <h1>Masuk ke akun Anda</h1>
+            <p class="lede">Sistem Informasi Inventaris Laboratorium Komputer</p>
 
-                <form action="{{ route('login.process') }}" method="POST">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <x-ui.icon name="alert" class="alert__icon" />
+                    <div class="alert__body">{{ $errors->first() }}</div>
+                </div>
+            @endif
 
-                    @csrf
+            <form action="{{ route('login.process') }}" method="POST">
 
-                    <div class="mb-3">
+                @csrf
 
-                        <label class="form-label">
-                            Email
-                        </label>
+                <div class="field">
+                    <label class="form-label" for="email">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control @error('email') is-invalid @enderror"
+                        value="{{ old('email') }}"
+                        placeholder="nama@instansi.ac.id"
+                        autocomplete="username"
+                        autofocus
+                        required
+                    >
+                </div>
 
-                        <input
-                            type="email"
-                            name="email"
-                            class="form-control"
-                            value="{{ old('email') }}"
-                            placeholder="Masukkan email"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label class="form-label">
-                            Password
-                        </label>
-
+                <div class="field">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-affix">
                         <input
                             type="password"
+                            id="password"
                             name="password"
                             class="form-control"
                             placeholder="Masukkan password"
+                            autocomplete="current-password"
                             required
                         >
-
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-icon affix-btn"
+                            data-toggle-password="password"
+                            aria-label="Tampilkan password"
+                            aria-pressed="false"
+                        >
+                            <x-ui.icon name="eye" :size="16" />
+                        </button>
                     </div>
+                </div>
 
-                    <button class="btn btn-primary w-100">
-                        Login
-                    </button>
+                <button type="submit" class="btn btn-primary w-100" style="padding-block: 11px">
+                    Masuk
+                </button>
 
-                </form>
-
-            </div>
+            </form>
 
         </div>
-
     </div>
 
 </div>

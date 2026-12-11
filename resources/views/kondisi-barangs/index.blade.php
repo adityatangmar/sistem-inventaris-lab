@@ -4,114 +4,101 @@
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+@php $isAdmin = auth()->user()->role === 'admin'; @endphp
 
-    <div>
-        <h3 class="fw-bold">Kondisi Barang</h3>
-        <p class="text-secondary mb-0">Daftar kondisi inventaris</p>
-    </div>
-
-    @if (auth()->user()->role === 'admin')
-        <a href="{{ route('kondisi-barangs.create') }}" class="btn btn-primary">
-            Tambah Kondisi
-        </a>
+<x-ui.page-head title="Kondisi Barang" desc="Klasifikasi kondisi yang digunakan untuk menilai barang inventaris.">
+    @if ($isAdmin)
+        <x-slot:actions>
+            <a href="{{ route('kondisi-barangs.create') }}" class="btn btn-primary">
+                <x-ui.icon name="plus" /> Tambah kondisi
+            </a>
+        </x-slot:actions>
     @endif
+</x-ui.page-head>
 
-</div>
+<div class="panel">
+    <div class="table-wrap">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Kondisi</th>
+                    <th>Keterangan</th>
+                    <th>Jumlah Barang</th>
+                    <th class="col-actions"><span class="lbl">Aksi</span></th>
+                </tr>
+            </thead>
 
-
-<div class="card shadow-sm">
-
-    <div class="card-body">
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover">
-
-                <thead class="table-light">
+            <tbody>
+                @forelse ($kondisiBarangs as $kondisi)
                     <tr>
-                        <th>No</th>
-                        <th>Nama Kondisi</th>
-                        <th>Keterangan</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+                        <td class="col-no">{{ $kondisiBarangs->firstItem() + $loop->index }}</td>
 
-                <tbody>
+                        <td data-label="Kondisi"><x-ui.kondisi :nama="$kondisi->nama_kondisi" /></td>
 
-                    @forelse ($kondisiBarangs as $kondisi)
+                        <td data-label="Keterangan">{{ $kondisi->keterangan ?: '-' }}</td>
 
-                        <tr>
+                        <td data-label="Jumlah Barang">
+                            <span class="cell-primary">{{ $kondisi->barangs()->count() }}</span>
+                            <span class="text-secondary"> barang</span>
+                        </td>
 
-                            <td>{{ $kondisiBarangs->firstItem() + $loop->index }}</td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                <a
+                                    href="{{ route('kondisi-barangs.show', $kondisi) }}"
+                                    class="btn btn-ghost btn-icon"
+                                    title="Detail"
+                                    aria-label="Detail {{ $kondisi->nama_kondisi }}"
+                                >
+                                    <x-ui.icon name="eye" :size="16" /><span class="lbl">Detail</span>
+                                </a>
 
-                            <td>{{ $kondisi->nama_kondisi }}</td>
-
-                            <td>{{ $kondisi->keterangan ?: '-' }}</td>
-
-                            <td>
-
-                                <div class="d-flex gap-1">
-
+                                @if ($isAdmin)
                                     <a
-                                        href="{{ route('kondisi-barangs.show', $kondisi) }}"
-                                        class="btn btn-info btn-sm"
+                                        href="{{ route('kondisi-barangs.edit', $kondisi) }}"
+                                        class="btn btn-ghost btn-icon"
+                                        title="Edit"
+                                        aria-label="Edit {{ $kondisi->nama_kondisi }}"
                                     >
-                                        Detail
+                                        <x-ui.icon name="pencil" :size="16" /><span class="lbl">Edit</span>
                                     </a>
 
-                                    @if (auth()->user()->role === 'admin')
+                                    <form
+                                        action="{{ route('kondisi-barangs.destroy', $kondisi) }}"
+                                        method="POST"
+                                        data-confirm="Kondisi yang masih dipakai barang tidak dapat dihapus. Tindakan ini tidak dapat dibatalkan."
+                                        data-confirm-title="Hapus “{{ $kondisi->nama_kondisi }}”?"
+                                        data-confirm-label="Hapus kondisi"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
 
-                                        <a
-                                            href="{{ route('kondisi-barangs.edit', $kondisi) }}"
-                                            class="btn btn-warning btn-sm"
+                                        <button
+                                            type="submit"
+                                            class="btn btn-danger-soft btn-icon"
+                                            title="Hapus"
+                                            aria-label="Hapus {{ $kondisi->nama_kondisi }}"
                                         >
-                                            Edit
-                                        </a>
-
-                                        <form
-                                            action="{{ route('kondisi-barangs.destroy', $kondisi) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Hapus kondisi ini?')"
-                                        >
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button class="btn btn-danger btn-sm">
-                                                Hapus
-                                            </button>
-
-                                        </form>
-
-                                    @endif
-
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="4" class="text-center">
-                                Belum ada data kondisi barang.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        {{ $kondisiBarangs->links() }}
-
+                                            <x-ui.icon name="trash" :size="16" /><span class="lbl">Hapus</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5">
+                            <x-ui.empty icon="shield" title="Belum ada data kondisi" text="Tambahkan kondisi seperti Baik, Rusak Ringan, atau Rusak Berat." />
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 
+    {{ $kondisiBarangs->links() }}
 </div>
 
 @endsection

@@ -4,16 +4,12 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('barangs.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Data Barang</a>
 
-    <div class="card-body p-4">
+<x-ui.page-head title="Edit Barang" :desc="'Perbarui data ' . $barang->nama_barang . '.'" />
 
-        <h4 class="fw-bold mb-4">Edit Barang</h4>
-
-        @include('barangs._form')
-
-    </div>
-
+<div class="form-shell">
+    @include('barangs._form')
 </div>
 
 @endsection

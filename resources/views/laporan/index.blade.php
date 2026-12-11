@@ -4,444 +4,237 @@
 
 @section('content')
 
-<!-- Judul -->
-<div class="d-flex justify-content-between align-items-center mb-4">
+@php
+    $maksLokasi = max(1, (int) $rekapLokasi->max('barangs_count'));
+    $maksKondisi = max(1, (int) $rekapKondisi->max('barangs_count'));
+@endphp
 
-    <div>
-        <h3 class="fw-bold">Laporan Inventaris</h3>
+<x-ui.page-head title="Laporan Inventaris" desc="Rekapitulasi inventaris barang laboratorium komputer.">
+    <x-slot:actions>
+        <button type="button" onclick="window.print()" class="btn btn-primary no-print">
+            <x-ui.icon name="printer" /> Cetak laporan
+        </button>
+    </x-slot:actions>
+</x-ui.page-head>
 
-        <p class="text-secondary mb-0">
-            Rekapitulasi inventaris barang laboratorium komputer
-        </p>
+
+{{-- Identitas laporan (tampil di layar dan cetak) --}}
+<div class="panel">
+    <div class="panel__body d-flex justify-content-between align-items-start gap-3 flex-wrap">
+        <div>
+            <h2 class="panel__title">Sistem Informasi Inventaris Barang Laboratorium Komputer</h2>
+            <p class="panel__sub">Dokumen rekapitulasi seluruh barang, lokasi, kondisi, dan peminjaman aktif.</p>
+        </div>
+        <div class="text-md-end">
+            <div class="cell-secondary" style="margin:0">Tanggal laporan</div>
+            <div class="cell-primary">{{ $tanggalLaporan->format('d/m/Y H:i') }}</div>
+        </div>
     </div>
-
-    <button
-        type="button"
-        onclick="window.print()"
-        class="btn btn-primary no-print"
-    >
-        Cetak Laporan
-    </button>
-
 </div>
 
 
-<!-- Identitas Laporan -->
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <h5 class="fw-bold">
-            Sistem Informasi Inventaris Barang Laboratorium Komputer
-        </h5>
-
-        <p class="text-secondary mb-0">
-            Tanggal laporan:
-            {{ $tanggalLaporan->format('d/m/Y H:i') }}
-        </p>
-
+{{-- Ringkasan --}}
+<div class="kpi-grid" style="margin-top: 20px">
+    <div class="kpi">
+        <div class="kpi__label"><span class="kpi__icon"><x-ui.icon name="box" :size="16" /></span> Total Barang</div>
+        <div class="kpi__value">{{ $totalBarang }}</div>
     </div>
 
+    <div class="kpi">
+        <div class="kpi__label"><span class="kpi__icon"><x-ui.icon name="pin" :size="16" /></span> Total Lokasi</div>
+        <div class="kpi__value">{{ $totalLokasi }}</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi__label"><span class="kpi__icon"><x-ui.icon name="shield" :size="16" /></span> Jenis Kondisi</div>
+        <div class="kpi__value">{{ $totalKondisi }}</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi__label"><span class="kpi__icon is-warn"><x-ui.icon name="clipboard" :size="16" /></span> Sedang Dipinjam</div>
+        <div class="kpi__value">{{ $barangDipinjam }}</div>
+    </div>
 </div>
 
 
-<!-- Ringkasan Inventaris -->
-<div class="row g-3 mb-4">
+{{-- Rekapitulasi lokasi + kondisi --}}
+<div class="row g-3" style="--bs-gutter-x: 20px; --bs-gutter-y: 20px">
 
-    <div class="col-md-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <p class="text-secondary mb-1">
-                    Total Barang
-                </p>
-
-                <h3 class="fw-bold">
-                    {{ $totalBarang }}
-                </h3>
-
+    <div class="col-lg-6">
+        <section class="panel h-100" style="margin-top:0">
+            <div class="panel__head">
+                <h2 class="panel__title">Barang per lokasi</h2>
             </div>
 
-        </div>
-
+            <div class="table-wrap">
+                <table class="table table-compact">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No</th>
+                            <th>Nama Lokasi</th>
+                            <th style="width: 32%">Proporsi</th>
+                            <th class="text-end">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($rekapLokasi as $lokasi)
+                            <tr>
+                                <td class="col-no">{{ $loop->iteration }}</td>
+                                <td class="cell-primary">{{ $lokasi->nama_lokasi }}</td>
+                                <td>
+                                    <span class="hbar__track" style="display:block">
+                                        <span class="hbar__fill" style="--w: {{ round($lokasi->barangs_count / $maksLokasi * 100) }}%"></span>
+                                    </span>
+                                </td>
+                                <td class="text-end cell-primary">{{ $lokasi->barangs_count }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4"><x-ui.empty icon="pin" title="Belum ada data lokasi" /></td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <p class="text-secondary mb-1">
-                    Total Lokasi
-                </p>
-
-                <h3 class="fw-bold">
-                    {{ $totalLokasi }}
-                </h3>
-
+    <div class="col-lg-6">
+        <section class="panel h-100" style="margin-top:0">
+            <div class="panel__head">
+                <h2 class="panel__title">Barang per kondisi</h2>
             </div>
 
-        </div>
-
-    </div>
-
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <p class="text-secondary mb-1">
-                    Jenis Kondisi
-                </p>
-
-                <h3 class="fw-bold">
-                    {{ $totalKondisi }}
-                </h3>
-
+            <div class="table-wrap">
+                <table class="table table-compact">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No</th>
+                            <th>Kondisi</th>
+                            <th style="width: 32%">Proporsi</th>
+                            <th class="text-end">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($rekapKondisi as $kondisi)
+                            <tr>
+                                <td class="col-no">{{ $loop->iteration }}</td>
+                                <td><x-ui.kondisi :nama="$kondisi->nama_kondisi" /></td>
+                                <td>
+                                    <span class="hbar__track" style="display:block">
+                                        <span class="hbar__fill" style="--w: {{ round($kondisi->barangs_count / $maksKondisi * 100) }}%"></span>
+                                    </span>
+                                </td>
+                                <td class="text-end cell-primary">{{ $kondisi->barangs_count }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4"><x-ui.empty icon="shield" title="Belum ada data kondisi" /></td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-
-        </div>
-
-    </div>
-
-
-    <div class="col-md-3">
-
-        <div class="card shadow-sm h-100">
-
-            <div class="card-body">
-
-                <p class="text-secondary mb-1">
-                    Sedang Dipinjam
-                </p>
-
-                <h3 class="fw-bold">
-                    {{ $barangDipinjam }}
-                </h3>
-
-            </div>
-
-        </div>
-
+        </section>
     </div>
 
 </div>
 
 
-<!-- Rekapitulasi Berdasarkan Lokasi -->
-<div class="card shadow-sm mb-4">
+{{-- Daftar inventaris --}}
+<section class="panel">
+    <div class="panel__head">
+        <div>
+            <h2 class="panel__title">Daftar inventaris barang</h2>
+            <p class="panel__sub">{{ $barangs->count() }} barang terdaftar</p>
+        </div>
+    </div>
 
-    <div class="card-body">
-
-        <h5 class="fw-bold mb-3">
-            Rekapitulasi Barang Berdasarkan Lokasi
-        </h5>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered">
-
-                <thead class="table-light">
-
+    <div class="table-wrap">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr>
+                    <th class="col-no">No</th>
+                    <th>Kode</th>
+                    <th>Nama Barang</th>
+                    <th>Lokasi</th>
+                    <th>Kondisi</th>
+                    <th>Perolehan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($barangs as $barang)
                     <tr>
-                        <th width="10%">No</th>
-                        <th>Nama Lokasi</th>
-                        <th>Jumlah Barang</th>
+                        <td class="col-no">{{ $loop->iteration }}</td>
+                        <td data-label="Kode"><span class="code-tag">{{ $barang->kode_barang }}</span></td>
+                        <td data-label="Nama Barang" class="cell-primary">{{ $barang->nama_barang }}</td>
+                        <td data-label="Lokasi">{{ $barang->lokasi->nama_lokasi }}</td>
+                        <td data-label="Kondisi"><x-ui.kondisi :nama="$barang->kondisiBarang->nama_kondisi" /></td>
+                        <td data-label="Perolehan">
+                            {{ $barang->tanggal_perolehan
+                                ? \Carbon\Carbon::parse($barang->tanggal_perolehan)->format('d/m/Y')
+                                : '-' }}
+                        </td>
                     </tr>
+                @empty
+                    <tr><td colspan="6"><x-ui.empty icon="box" title="Belum ada data inventaris" /></td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</section>
 
-                </thead>
 
-                <tbody>
-
-                    @forelse ($rekapLokasi as $lokasi)
-
-                        <tr>
-
-                            <td>{{ $loop->iteration }}</td>
-
-                            <td>{{ $lokasi->nama_lokasi }}</td>
-
-                            <td>{{ $lokasi->barangs_count }}</td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="3" class="text-center">
-                                Belum ada data lokasi.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
+{{-- Peminjaman aktif --}}
+<section class="panel">
+    <div class="panel__head">
+        <div>
+            <h2 class="panel__title">Barang yang sedang dipinjam</h2>
+            <p class="panel__sub">Diurutkan dari jatuh tempo terdekat</p>
         </div>
-
     </div>
 
-</div>
-
-
-<!-- Rekapitulasi Berdasarkan Kondisi -->
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <h5 class="fw-bold mb-3">
-            Rekapitulasi Barang Berdasarkan Kondisi
-        </h5>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered">
-
-                <thead class="table-light">
-
+    <div class="table-wrap">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr>
+                    <th class="col-no">No</th>
+                    <th>Barang</th>
+                    <th>Peminjam</th>
+                    <th>Tanggal Pinjam</th>
+                    <th>Rencana Kembali</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($peminjamanAktif as $peminjaman)
+                    @php
+                        $rencana = \Carbon\Carbon::parse($peminjaman->tanggal_rencana_kembali)->startOfDay();
+                        $telat = $rencana->lt(today());
+                        $hariTelat = (int) $rencana->diffInDays(today(), true);
+                    @endphp
                     <tr>
-                        <th width="10%">No</th>
-                        <th>Nama Kondisi</th>
-                        <th>Jumlah Barang</th>
+                        <td class="col-no">{{ $loop->iteration }}</td>
+                        <td data-label="Barang" class="cell-primary">{{ $peminjaman->barang->nama_barang }}</td>
+                        <td data-label="Peminjam">{{ $peminjaman->nama_peminjam }}</td>
+                        <td data-label="Tanggal Pinjam">
+                            {{ \Carbon\Carbon::parse($peminjaman->tanggal_pinjam)->format('d/m/Y') }}
+                        </td>
+                        <td data-label="Rencana Kembali">{{ $rencana->format('d/m/Y') }}</td>
+                        <td data-label="Status">
+                            @if ($telat)
+                                <span class="badge-status is-bad">Terlambat {{ $hariTelat }} hari</span>
+                            @else
+                                <span class="badge-status is-warn">Dipinjam</span>
+                            @endif
+                        </td>
                     </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse ($rekapKondisi as $kondisi)
-
-                        <tr>
-
-                            <td>{{ $loop->iteration }}</td>
-
-                            <td>{{ $kondisi->nama_kondisi }}</td>
-
-                            <td>{{ $kondisi->barangs_count }}</td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="3" class="text-center">
-                                Belum ada data kondisi.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Daftar Seluruh Inventaris -->
-<div class="card shadow-sm mb-4">
-
-    <div class="card-body">
-
-        <h5 class="fw-bold mb-3">
-            Daftar Inventaris Barang
-        </h5>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered table-hover">
-
-                <thead class="table-light">
-
+                @empty
                     <tr>
-                        <th>No</th>
-                        <th>Kode Barang</th>
-                        <th>Nama Barang</th>
-                        <th>Lokasi</th>
-                        <th>Kondisi</th>
-                        <th>Tanggal Perolehan</th>
+                        <td colspan="6">
+                            <x-ui.empty icon="check" title="Tidak ada barang yang sedang dipinjam" text="Semua barang berada di laboratorium." />
+                        </td>
                     </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse ($barangs as $barang)
-
-                        <tr>
-
-                            <td>{{ $loop->iteration }}</td>
-
-                            <td>{{ $barang->kode_barang }}</td>
-
-                            <td>{{ $barang->nama_barang }}</td>
-
-                            <td>
-                                {{ $barang->lokasi->nama_lokasi }}
-                            </td>
-
-                            <td>
-                                {{ $barang->kondisiBarang->nama_kondisi }}
-                            </td>
-
-                            <td>
-                                {{ $barang->tanggal_perolehan
-                                    ? \Carbon\Carbon::parse(
-                                        $barang->tanggal_perolehan
-                                    )->format('d/m/Y')
-                                    : '-' }}
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="6" class="text-center">
-                                Belum ada data inventaris.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+                @endforelse
+            </tbody>
+        </table>
     </div>
-
-</div>
-
-
-<!-- Peminjaman Aktif -->
-<div class="card shadow-sm">
-
-    <div class="card-body">
-
-        <h5 class="fw-bold mb-3">
-            Daftar Barang yang Sedang Dipinjam
-        </h5>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered">
-
-                <thead class="table-light">
-
-                    <tr>
-                        <th>No</th>
-                        <th>Barang</th>
-                        <th>Peminjam</th>
-                        <th>Tanggal Pinjam</th>
-                        <th>Rencana Kembali</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    @forelse ($peminjamanAktif as $peminjaman)
-
-                        <tr>
-
-                            <td>{{ $loop->iteration }}</td>
-
-                            <td>
-                                {{ $peminjaman->barang->nama_barang }}
-                            </td>
-
-                            <td>
-                                {{ $peminjaman->nama_peminjam }}
-                            </td>
-
-                            <td>
-                                {{ \Carbon\Carbon::parse(
-                                    $peminjaman->tanggal_pinjam
-                                )->format('d/m/Y') }}
-                            </td>
-
-                            <td>
-                                {{ \Carbon\Carbon::parse(
-                                    $peminjaman->tanggal_rencana_kembali
-                                )->format('d/m/Y') }}
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="5" class="text-center">
-                                Tidak ada barang yang sedang dipinjam.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</div>
+</section>
 
 @endsection
-
-
-@push('styles')
-
-<style>
-
-    @media print {
-
-        body {
-            background: white !important;
-        }
-
-        nav,
-        footer,
-        .no-print {
-            display: none !important;
-        }
-
-        .container {
-            max-width: 100% !important;
-            width: 100% !important;
-        }
-
-        .card {
-            box-shadow: none !important;
-            border: 1px solid #ddd !important;
-            break-inside: avoid;
-        }
-
-        table {
-            font-size: 11px;
-        }
-
-        h3, h5 {
-            color: black !important;
-        }
-
-    }
-
-</style>
-
-@endpush

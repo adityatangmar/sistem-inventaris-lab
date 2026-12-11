@@ -4,16 +4,12 @@
 
 @section('content')
 
-<div class="card shadow-sm">
+<a href="{{ route('barangs.index') }}" class="back-link"><x-ui.icon name="arrow-left" /> Data Barang</a>
 
-    <div class="card-body p-4">
+<x-ui.page-head title="Tambah Barang" desc="Catat barang inventaris baru beserta lokasi dan kondisinya." />
 
-        <h4 class="fw-bold mb-4">Tambah Barang</h4>
-
-        @include('barangs._form')
-
-    </div>
-
+<div class="form-shell">
+    @include('barangs._form')
 </div>
 
 @endsection
